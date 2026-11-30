@@ -1,0 +1,233 @@
+/* EchoX - 過去の自分をリアルタイム召喚するコンテキスト補完 styles.css */
+
+#echox-panel {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 360px;
+  background: rgba(22, 24, 28, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 16px;
+  padding: 14px;
+  color: #e7e9ea;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  z-index: 99999;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  transition: all 0.25s ease;
+  box-sizing: border-box;
+}
+
+#echox-panel * {
+  box-sizing: border-box;
+}
+
+#echox-panel.echox-minimized {
+  width: auto;
+  padding: 8px 12px;
+}
+
+#echox-panel.echox-minimized #echox-list,
+#echox-panel.echox-minimized #echox-draft-box {
+  display: none !important;
+}
+
+#echox-panel.echox-minimized .echox-header {
+  margin-bottom: 0;
+}
+
+.echox-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+
+.echox-header-actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+#echox-draft-btn,
+.echox-copy-btn {
+  background: #1d9bf0;
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, opacity 0.2s ease;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+#echox-draft-btn:hover,
+.echox-copy-btn:hover {
+  background: #1a8cd8;
+}
+
+#echox-draft-btn:active,
+.echox-copy-btn:active {
+  opacity: 0.85;
+}
+
+#echox-minimize-btn {
+  background: rgba(255, 255, 255, 0.08);
+  color: #e7e9ea;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 999px;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  line-height: 1;
+  padding: 0;
+  transition: all 0.2s ease;
+}
+
+#echox-minimize-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+#echox-list {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #71767b;
+  max-height: 420px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+#echox-list::-webkit-scrollbar {
+  width: 4px;
+}
+
+#echox-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+#echox-list::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 4px;
+}
+
+#echox-list::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.echox-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 10px;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+  animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.echox-card:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.echox-card:last-child {
+  margin-bottom: 0;
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.echox-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  color: #71767b;
+  margin-bottom: 4px;
+}
+
+.echox-date {
+  color: #71767b;
+}
+
+.echox-score {
+  color: #1d9bf0;
+  font-weight: 500;
+  margin-left: 6px;
+}
+
+.echox-link {
+  color: #1d9bf0;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.15s ease;
+}
+
+.echox-link:hover {
+  color: #71c9f8;
+  text-decoration: underline;
+}
+
+.echox-body {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #e7e9ea;
+  word-break: break-word;
+}
+
+#echox-draft-box {
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: rgba(29, 155, 240, 0.12);
+  border: 1px solid rgba(29, 155, 240, 0.3);
+  border-radius: 12px;
+  font-size: 12.5px;
+  animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.echox-draft-text {
+  margin-bottom: 8px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: #e7e9ea;
+}
+
+.echox-loading {
+  font-size: 12px;
+  color: #71767b;
+  padding: 12px 0;
+  text-align: center;
+  font-style: italic;
+}
+
+.echox-error {
+  font-size: 12px;
+  color: #f4212e;
+  background: rgba(244, 33, 46, 0.1);
+  border: 1px solid rgba(244, 33, 46, 0.25);
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin-top: 6px;
+  line-height: 1.4;
+}

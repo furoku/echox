@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "EchoX - 過去の自分を召喚するコンテキスト補完",
+  "version": "0.1.0",
+  "description": "ローカルLLMとEmbeddingで自分のXアーカイブから関連する過去の思考を0.1秒で召喚します",
+  "permissions": ["activeTab", "storage"],
+  "host_permissions": ["http://localhost:8000/*", "http://127.0.0.1:8000/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://x.com/*", "https://twitter.com/*"],
+      "js": ["content.js"]
+    }
+  ]
+}
