@@ -17,9 +17,23 @@ server = importlib.import_module("server")
 class TestEchoXSecurity(unittest.TestCase):
     def setUp(self):
         server.reset_security_state()
-        self.client = TestClient(server.app, base_url="http://127.0.0.1:8000")
+        self.env_patcher = patch.dict(
+            "os.environ",
+            {
+                "ECHOX_API_TOKEN": "test-local-token",
+                "ECHOX_ALLOWED_EXTENSION_ID": "abcdefghijklmnopabcdefghijklmnop",
+            },
+            clear=False,
+        )
+        self.env_patcher.start()
+        self.client = TestClient(
+            server.app,
+            base_url="http://127.0.0.1:8000",
+            headers={"X-EchoX-Token": "test-local-token"},
+        )
 
     def tearDown(self):
+        self.env_patcher.stop()
         server.reset_security_state()
 
     def test_rejects_web_origins_and_host_rebinding(self):
@@ -50,17 +64,41 @@ class TestEchoXSecurity(unittest.TestCase):
         self.assertEqual(res_ext.status_code, 200)
         self.assertEqual(res_ext.headers.get("access-control-allow-origin"), ext_origin)
 
-    def test_optional_api_token_enforced(self):
+    def test_fail_closed_when_token_or_extension_id_unset(self):
         ext_origin = "chrome-extension://abcdefghijklmnopabcdefghijklmnop"
+        raw_client = TestClient(server.app, base_url="http://127.0.0.1:8000")
+        with patch.dict(
+            "os.environ",
+            {
+                "ECHOX_API_TOKEN": "",
+                "ECHOX_ALLOWED_EXTENSION_ID": "",
+                "ECHOX_ALLOW_UNAUTHENTICATED_LOCAL": "",
+                "ECHOX_ALLOW_ANY_EXTENSION_ORIGIN": "",
+            },
+            clear=False,
+        ):
+            res_unauth = raw_client.post(
+                "/recall",
+                json={"text": "検索エンジンのUX", "top_k": 3},
+            )
+            self.assertEqual(res_unauth.status_code, 401)
+
+            res_unpinned_origin = raw_client.post(
+                "/recall",
+                json={"text": "検索エンジンのUX", "top_k": 3},
+                headers={"Origin": ext_origin},
+            )
+            self.assertEqual(res_unpinned_origin.status_code, 403)
+
         with patch.dict("os.environ", {"ECHOX_API_TOKEN": "local-secret-token"}):
-            res_missing = self.client.post(
+            res_missing = raw_client.post(
                 "/recall",
                 json={"text": "検索エンジンのUX", "top_k": 3},
                 headers={"Origin": ext_origin},
             )
             self.assertEqual(res_missing.status_code, 401)
 
-            res_ok = self.client.post(
+            res_ok = raw_client.post(
                 "/recall",
                 json={"text": "検索エンジンのUX", "top_k": 3},
                 headers={"Origin": ext_origin, "X-EchoX-Token": "local-secret-token"},
@@ -132,6 +170,7 @@ class TestEchoXSecurity(unittest.TestCase):
         manifest = (EXT_DIR / "manifest.json").read_text(encoding="utf-8")
         self.assertIn('"service_worker": "background.js"', manifest)
         self.assertNotIn("clipboardWrite", manifest)
+        self.assertNotIn("activeTab", manifest)
         self.assertIn('"storage"', manifest)
 
         content_js = (EXT_DIR / "content.js").read_text(encoding="utf-8")
