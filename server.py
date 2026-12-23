@@ -88,11 +88,17 @@ def is_allowed_host(host_header: str) -> bool:
     return _extract_hostname(host_header) in ALLOWED_LOCAL_HOSTNAMES
 
 
+def _is_truthy_env(name: str) -> bool:
+    return os.environ.get(name, "").strip().lower() in {"1", "true", "yes"}
+
+
 def is_allowed_origin(origin: str) -> bool:
     allowed_id = os.environ.get("ECHOX_ALLOWED_EXTENSION_ID", "").strip()
     if allowed_id:
         return hmac.compare_digest(origin, f"chrome-extension://{allowed_id}")
-    return bool(CHROME_EXTENSION_ORIGIN_RE.fullmatch(origin))
+    if _is_truthy_env("ECHOX_ALLOW_ANY_EXTENSION_ORIGIN"):
+        return bool(CHROME_EXTENSION_ORIGIN_RE.fullmatch(origin))
+    return False
 
 
 def _check_rate_limit(bucket_key: str, limit_per_min: int) -> tuple[bool, int]:
@@ -156,11 +162,21 @@ class EchoXSecurityMiddleware:
             return
 
         path = scope.get("path", "")
-        expected_token = os.environ.get("ECHOX_API_TOKEN", "").strip()
-        if expected_token and path in {"/recall", "/draft"}:
-            provided_token = headers.get("x-echox-token", "")
-            if not provided_token or not hmac.compare_digest(provided_token, expected_token):
-                resp = JSONResponse({"detail": "Unauthorized"}, status_code=401)
+        if path in {"/recall", "/draft"}:
+            expected_token = os.environ.get("ECHOX_API_TOKEN", "").strip()
+            if expected_token:
+                provided_token = headers.get("x-echox-token", "")
+                if not provided_token or not hmac.compare_digest(provided_token, expected_token):
+                    resp = JSONResponse({"detail": "Unauthorized"}, status_code=401)
+                    await resp(scope, receive, send)
+                    return
+            elif not _is_truthy_env("ECHOX_ALLOW_UNAUTHENTICATED_LOCAL"):
+                resp = JSONResponse(
+                    {
+                        "detail": "ECHOX_API_TOKEN is required (set ECHOX_ALLOW_UNAUTHENTICATED_LOCAL=1 only for local development)"
+                    },
+                    status_code=401,
+                )
                 await resp(scope, receive, send)
                 return
 

@@ -98,7 +98,7 @@ class TestEchoX(unittest.TestCase):
             self.assertTrue(os.path.exists(json_path))
             self.assertTrue(os.path.exists(meta_path))
 
-            with patch.dict("os.environ", {"ECHOX_DATA_DIR": tmpdir}, clear=False):
+            with patch.dict("os.environ", {"ECHOX_DATA_DIR": tmpdir, "ECHOX_API_TOKEN": "test-local-token"}, clear=False):
                 with patch.object(server, "is_ollama_available", return_value=False):
                     loaded = server.load_brain()
                     self.assertTrue(loaded)
@@ -115,6 +115,7 @@ class TestEchoX(unittest.TestCase):
                     res_recall = client.post(
                         "/recall",
                         json={"text": "検索UXと外部脳について", "top_k": 3},
+                        headers={"X-EchoX-Token": "test-local-token"},
                     )
                     self.assertEqual(res_recall.status_code, 200)
                     recall_data = res_recall.json()
@@ -127,6 +128,7 @@ class TestEchoX(unittest.TestCase):
                     res_draft = client.post(
                         "/draft",
                         json={"text": "検索UXと外部脳について", "top_k": 2},
+                        headers={"X-EchoX-Token": "test-local-token"},
                     )
                     self.assertEqual(res_draft.status_code, 200)
                     draft_data = res_draft.json()
